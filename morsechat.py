@@ -53,6 +53,10 @@ def init_db():
           user_id INTEGER, callsign TEXT NOT NULL, text TEXT NOT NULL, morse TEXT DEFAULT '',
           created_at TEXT NOT NULL, FOREIGN KEY(room_id) REFERENCES rooms(id) ON DELETE CASCADE);
         CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id, id);
+        CREATE TABLE IF NOT EXISTS app_settings(
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
         ''')
 init_db()
 
