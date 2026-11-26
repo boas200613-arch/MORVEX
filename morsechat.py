@@ -300,9 +300,6 @@ def create_room(data):
     emit('error_message', {
         'message': 'Creating rooms is disabled in MORVEX.'
     })
-    emit('error_message', {
-        'message': 'Creating rooms is disabled in MORVEX.'
-    })
 
 @socketio.on('join_room')
 def join_room_event(data):
