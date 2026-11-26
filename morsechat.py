@@ -68,7 +68,7 @@ def init_db():
                 text TEXT NOT NULL,
                 morse TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
-                FOREIGN KEY(room_id) REFERENCES users(id)
+                FOREIGN KEY(room_id) REFERENCES rooms(id)
             );
 
             CREATE INDEX IF NOT EXISTS idx_messages_room
@@ -80,9 +80,7 @@ def init_db():
             );
         """)
 
-        ''')
 init_db()
-
 def hash_password(password, salt=None):
     salt = salt or secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac('sha256', password.encode(), salt, 310000)
@@ -153,7 +151,7 @@ def ensure_channels():
                     now()
                 )
             )
-
+ensure_channels()
 def is_owner(user):
     return bool(user and user["callsign"] == OWNER_CALLSIGN)
 def text_to_morse(value):
