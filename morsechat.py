@@ -71,6 +71,63 @@ def verify_password(password, stored):
         return hmac.compare_digest(test, digest_hex)
     except Exception: return False
 def hash_code(code): return hashlib.sha256(code.encode()).hexdigest()
+    OWNER_CALLSIGN = "BE99AZU"
+FIXED_CHANNELS = ["CH1", "CH2", "CH3", "CH4", "CH5"]
+
+def get_custom_channel():
+    with db() as con:
+        row = con.execute(
+            "SELECT value FROM app_settings WHERE key='custom_channel'"
+        ).fetchone()
+
+        if row:
+            return row["value"]
+
+        con.execute(
+            "INSERT INTO app_settings(key,value) VALUES('custom_channel','CUSTOM')"
+        )
+        return "CUSTOM"
+
+
+def ensure_channels():
+    with db() as con:
+        owner = con.execute(
+            "SELECT id FROM users WHERE callsign=?",
+            (OWNER_CALLSIGN,)
+        ).fetchone()
+
+        if not owner:
+            owner = con.execute(
+                "SELECT id FROM users ORDER BY id LIMIT 1"
+            ).fetchone()
+
+        if not owner:
+            return
+
+        con.execute(
+            "INSERT OR IGNORE INTO app_settings(key,value) VALUES('custom_channel','CUSTOM')"
+        )
+
+        custom = get_custom_channel()
+
+        for name in FIXED_CHANNELS + [custom]:
+            con.execute(
+                """INSERT OR IGNORE INTO rooms
+                (name,owner_id,code_hash,invite_only,invite_token,created_at)
+                VALUES(?,?,?,?,?,?)""",
+                (
+                    name,
+                    owner["id"],
+                    hash_code("MORVEX_FIXED_CHANNEL"),
+                    0,
+                    secrets.token_urlsafe(12),
+                    now()
+                )
+            )
+
+
+def is_owner(user):
+    return bool(user and user["callsign"] == OWNER_CALLSIGN)
 def text_to_morse(value):
     return ' / '.join(' '.join(MORSE[c] for c in word if c in MORSE) for word in value.upper().split())
 def morse_to_text(code):
