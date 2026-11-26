@@ -262,12 +262,32 @@ def register():
 
 @app.post('/api/login')
 def login():
-    data=request.get_json(silent=True) or {}; callsign=str(data.get('callsign','')).strip().upper(); password=str(data.get('password',''))
-    with db() as con: user=con.execute('SELECT * FROM users WHERE callsign=?',(callsign,)).fetchone()
-    if not user or not verify_password(password,user['password_hash']): return jsonify(ok=False,error='Incorrect callsign or password.'),401
-    session.clear(); session['user_id']=user['id']; session.permanent=bool(data.get('remember'))
-    return jsonify(ok=True,user=current_user())
+    data = request.get_json(silent=True) or {}
 
+    callsign = str(data.get('callsign', '')).strip().upper()
+    password = str(data.get('password', ''))
+
+    with db() as con:
+        user = con.execute(
+            'SELECT * FROM users WHERE callsign=?',
+            (callsign,)
+        ).fetchone()
+
+        if not user:
+            print("MORVEX LOGIN DEBUG: account not found:", callsign)
+        else:
+            print("MORVEX LOGIN DEBUG: account found:", callsign)
+            print("MORVEX LOGIN DEBUG: password hash valid:",
+                  verify_password(password, user['password_hash']))
+
+    if not user or not verify_password(password, user['password_hash']):
+        return jsonify(ok=False, error='Incorrect callsign or password.'), 401
+
+    session.clear()
+    session['user_id'] = user['id']
+    session.permanent = bool(data.get('remember'))
+
+    return jsonify(ok=True, user=current_user())
 @app.get('/api/me')
 def me():
     user=current_user()
