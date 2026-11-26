@@ -185,7 +185,30 @@ HTML = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 const socket=io({autoConnect:false});let me=null,room=null,owner=false,keyboardMode=false,spaceDown=false,keyStart=0,currentLetter='',morseBuffer='',letterTimer=null,wordTimer=null,settings={sound:true,speed:1,dot:120,dash:360,soundType:'beep',autoSpace:true,practice:false};let unread=0,tab='login';
 const $=id=>document.getElementById(id);const api=async(url,data)=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Request failed');return j};
 function showAuth(which){tab=which;$('loginTab').className=which==='login'?'btn':'secondary';$('registerTab').className=which==='register'?'btn':'secondary';$('authSubmit').textContent=which==='login'?'LOG IN':'CREATE ACCOUNT';$('authPassword').autocomplete=which==='login'?'current-password':'new-password';$('authError').textContent=''}
-async function submitAuth(){try{const callsign=$('authCallsign').value.trim().toUpperCase(),password=$('authPassword').value;const j=await api('/api/'+tab,{callsign,password,remember:$('remember').checked});me=j.user;startApp()}catch(e){$('authError').textContent=e.message}}
+async function submitAuth(){
+    const button = $('authSubmit');
+    button.disabled = true;
+    button.textContent = 'PLEASE WAIT...';
+
+    try {
+        const callsign = $('authCallsign').value.trim().toUpperCase();
+        const password = $('authPassword').value;
+
+        const j = await api('/api/' + tab, {
+            callsign,
+            password,
+            remember: $('remember').checked
+        });
+
+        me = j.user;
+        startApp();
+    } catch (e) {
+        $('authError').textContent = e.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = tab === 'login' ? 'LOG IN' : 'CREATE ACCOUNT';
+    }
+}async function submitAuth(){try{const callsign=$('authCallsign').value.trim().toUpperCase(),password=$('authPassword').value;const j=await api('/api/'+tab,{callsign,password,remember:$('remember').checked});me=j.user;startApp()}catch(e){$('authError').textContent=e.message}}
 async function startApp(){ $('auth').classList.add('hidden');$('chatPanel').style.display='grid';$('settingsTop').classList.remove('hidden');$('accountTop').classList.remove('hidden');loadSettings();socket.connect();$('currentRoom').textContent='No room yet';showRoomChooser();}
 async function boot(){try{const r=await fetch('/api/me');const j=await r.json();if(j.ok){me=j.user;startApp()}}catch(e){}}
 function showRoomChooser(){openModal('ROOMS',`<p class="sub">Create a new room or join an existing one.</p><div class="label">CREATE ROOM</div><input id="newRoom" placeholder="Room name (3–24 characters)"><input id="newCode" type="password" placeholder="Room access code (4–64 characters)"><label class="check"><input id="newInvite" type="checkbox"> Invite-only room</label><button class="btn full" onclick="createRoom()">CREATE ROOM</button><div class="label">JOIN ROOM</div><input id="joinName" placeholder="Room name"><input id="joinCode" type="password" placeholder="Access code (if required)"><input id="joinInvite" placeholder="Invite token (if required)"><button class="btn full" onclick="joinRoom()">JOIN ROOM</button><div id="roomError" class="error"></div>`)}
