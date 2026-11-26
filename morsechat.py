@@ -100,11 +100,6 @@ def ensure_channels():
         ).fetchone()
 
         if not owner:
-            owner = con.execute(
-                "SELECT id FROM users ORDER BY id LIMIT 1"
-            ).fetchone()
-
-        if not owner:
             return
 
         con.execute(
