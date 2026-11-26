@@ -76,7 +76,6 @@ def hash_code(code):
 
 OWNER_CALLSIGN = "BE99AZU"
 FIXED_CHANNELS = ["CH1", "CH2", "CH3", "CH4", "CH5"]
-FIXED_CHANNELS = ["CH1", "CH2", "CH3", "CH4", "CH5"]
 
 def get_custom_channel():
     with db() as con:
