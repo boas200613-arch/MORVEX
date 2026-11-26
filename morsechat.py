@@ -303,8 +303,9 @@ def on_disconnect():
 
 @socketio.on('create_room')
 def create_room(data):
-   @socketio.on('create_room')
-def create_room(data):
+    emit('error_message', {
+        'message': 'Creating rooms is disabled in MORVEX.'
+    })
     emit('error_message', {
         'message': 'Creating rooms is disabled in MORVEX.'
     })
