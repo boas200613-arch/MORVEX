@@ -74,7 +74,7 @@ def hash_code(code):
     return hashlib.sha256(code.encode()).hexdigest()
 
 
-OWNER_CALLSIGN = "BE99AZU"
+OWNER_CALLSIGN = "OW12NER"
 FIXED_CHANNELS = ["CH1", "CH2", "CH3", "CH4", "CH5"]
 
 def get_custom_channel():
