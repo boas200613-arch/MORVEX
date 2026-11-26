@@ -299,15 +299,11 @@ def on_disconnect():
 
 @socketio.on('create_room')
 def create_room(data):
-    user=current_user()
-    if not user: emit('error_message',{'message':'Please log in again.'}); return
-    data=data or {}; name=str(data.get('name','')).strip().upper(); code=str(data.get('code','')); invite_only=bool(data.get('invite_only'))
-    if not re.fullmatch(r'[A-Z0-9_-]{3,24}',name): emit('error_message',{'message':'Room name must be 3–24 letters, numbers, _ or -.'}); return
-    if not 4<=len(code)<=64: emit('error_message',{'message':'Access code must contain 4–64 characters.'}); return
-    with db() as con:
-        try: con.execute('INSERT INTO rooms(name,owner_id,code_hash,invite_only,invite_token,created_at) VALUES(?,?,?,?,?,?)',(name,user['id'],hash_code(code),int(invite_only),secrets.token_urlsafe(12),now()))
-        except sqlite3.IntegrityError: emit('error_message',{'message':'Room already exists.'}); return
-    join_existing_room(name,user)
+   @socketio.on('create_room')
+def create_room(data):
+    emit('error_message', {
+        'message': 'Creating rooms is disabled in MORVEX.'
+    })
 
 @socketio.on('join_room')
 def join_room_event(data):
