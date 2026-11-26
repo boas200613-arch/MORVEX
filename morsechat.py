@@ -259,6 +259,17 @@ def register():
     except sqlite3.IntegrityError: return jsonify(ok=False,error='That callsign is already registered.'),409
     session['user_id']=uid; session.permanent=bool(data.get('remember'))
     return jsonify(ok=True,user=current_user())
+@app.get('/api/debug')
+def debug():
+    with db() as con:
+        users = con.execute(
+            'SELECT id, callsign FROM users'
+        ).fetchall()
+
+    return jsonify(
+        database=os.path.abspath(DB_PATH),
+        accounts=[u['callsign'] for u in users]
+    )
 
 @app.post('/api/login')
 def login():
