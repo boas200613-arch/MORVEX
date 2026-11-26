@@ -70,8 +70,12 @@ def verify_password(password, stored):
         test = hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(salt_hex), 310000).hex()
         return hmac.compare_digest(test, digest_hex)
     except Exception: return False
-def hash_code(code): return hashlib.sha256(code.encode()).hexdigest()
-    OWNER_CALLSIGN = "BE99AZU"
+def hash_code(code):
+    return hashlib.sha256(code.encode()).hexdigest()
+
+
+OWNER_CALLSIGN = "BE99AZU"
+FIXED_CHANNELS = ["CH1", "CH2", "CH3", "CH4", "CH5"]
 FIXED_CHANNELS = ["CH1", "CH2", "CH3", "CH4", "CH5"]
 
 def get_custom_channel():
