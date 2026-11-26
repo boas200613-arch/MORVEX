@@ -92,6 +92,7 @@ def get_custom_channel():
         return "CUSTOM"
 
 
+
 def ensure_channels():
     with db() as con:
         owner = con.execute(
@@ -102,11 +103,18 @@ def ensure_channels():
         if not owner:
             return
 
-        con.execute(
-            "INSERT OR IGNORE INTO app_settings(key,value) VALUES('custom_channel','CUSTOM')"
-        )
+        row = con.execute(
+            "SELECT value FROM app_settings WHERE key='custom_channel'"
+        ).fetchone()
 
-        custom = get_custom_channel()
+        if row:
+            custom = row["value"]
+        else:
+            custom = "CUSTOM"
+            con.execute(
+                "INSERT INTO app_settings(key,value) VALUES('custom_channel',?)",
+                (custom,)
+            )
 
         for name in FIXED_CHANNELS + [custom]:
             con.execute(
@@ -122,7 +130,6 @@ def ensure_channels():
                     now()
                 )
             )
-
 
 def is_owner(user):
     return bool(user and user["callsign"] == OWNER_CALLSIGN)
