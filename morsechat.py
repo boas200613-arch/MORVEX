@@ -36,27 +36,50 @@ def db():
     con.execute('PRAGMA foreign_keys=ON')
     return con
 
+
 def init_db():
     with db() as con:
-        con.executescript('''
-        CREATE TABLE IF NOT EXISTS users(
-          id INTEGER PRIMARY KEY AUTOINCREMENT, callsign TEXT UNIQUE NOT NULL,
-          password_hash TEXT NOT NULL, profile_url TEXT DEFAULT '', status TEXT DEFAULT 'Online',
-          created_at TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS rooms(
-          id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL,
-          owner_id INTEGER NOT NULL, code_hash TEXT NOT NULL,
-          invite_only INTEGER NOT NULL DEFAULT 0, invite_token TEXT NOT NULL,
-          created_at TEXT NOT NULL, FOREIGN KEY(owner_id) REFERENCES users(id) ON DELETE CASCADE);
-        CREATE TABLE IF NOT EXISTS messages(
-          id INTEGER PRIMARY KEY AUTOINCREMENT, room_id INTEGER NOT NULL,
-          user_id INTEGER, callsign TEXT NOT NULL, text TEXT NOT NULL, morse TEXT DEFAULT '',
-          created_at TEXT NOT NULL, FOREIGN KEY(room_id) REFERENCES rooms(id) ON DELETE CASCADE);
-        CREATE INDEX IF NOT EXISTS idx_messages_room ON messages(room_id, id);
-        CREATE TABLE IF NOT EXISTS app_settings(
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL
-);
+        con.executescript("""
+            CREATE TABLE IF NOT EXISTS users(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                callsign TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                profile_url TEXT DEFAULT '',
+                status TEXT DEFAULT 'Online',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS rooms(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT UNIQUE NOT NULL,
+                owner_id INTEGER NOT NULL,
+                code_hash TEXT NOT NULL,
+                invite_only INTEGER NOT NULL DEFAULT 0,
+                invite_token TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(owner_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS messages(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                room_id INTEGER NOT NULL,
+                user_id INTEGER,
+                callsign TEXT NOT NULL,
+                text TEXT NOT NULL,
+                morse TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(room_id) REFERENCES users(id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_messages_room
+            ON messages(room_id, id);
+
+            CREATE TABLE IF NOT EXISTS app_settings(
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+        """)
+
         ''')
 init_db()
 
